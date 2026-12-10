@@ -60,6 +60,17 @@ void pocket_ligero (int recortes);
 
 // Solo pruebas: fase inicial fija de los osciladores (0..1; −1 = azar).
 void pocket_fijar_fases (float fase1, float fase2);
+#ifdef POCKET_PRUEBAS
+// Solo pruebas (con POCKET_PRUEBAS): fase inicial del LFO 1 o 2 (0..1) y secuencia fija del S&H del LFO 1, para igualar
+// las del 2X emulado (como lfo1_fase= / lfo1_sec= de PruebaRender).
+void pocket_fijar_lfo (int cual, float fase);
+void pocket_secuencia_sh (float inicial, const float* valores, int n);
+// Solo pruebas: otra semilla para las fases al azar de los osciladores (0 = la de siempre). Para medir sin depender de la suerte
+// de la primera nota: con unison, la fase relativa de las capas cambia mucho el ataque en mono.
+void pocket_semilla (unsigned semilla);
+#endif
+// Solo pruebas: cuántas capas de unison suenan en todas las voces.
+int pocket_capas_sonando (void);
 // Solo pruebas: 1 si alguna voz está tocando esa nota.
 int pocket_nota_suena (int nota);
 // Solo pruebas: cuántos bytes ocupa el estado del motor.

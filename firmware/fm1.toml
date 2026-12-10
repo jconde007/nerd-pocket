@@ -10,8 +10,16 @@ usb_audio_in = false           # sin audio USB ni radio: toda la RAM posible par
 usb_audio_out = false
 cpu2 = true                    # la mitad de las voces en el segundo núcleo
 cpu2_fallback = true           # si falla, sigue con uno hasta apagar, en vez de reiniciar
+audio_ahead = true             # un bloque de margen: un pico suelto (el arranque de un acorde) no corta; 5.8 ms más de latencia
 font_full = ["M", "T"]         # la lectura y las celdas llevan minúsculas: kHz, ms
 licence = "MPL-2.0 (the app; the synth engine is closed source)"
 repo = "https://github.com/jconde007/nerd-pocket"
 tagline = "a virtual analog synth with a sequencer for the FM-1"
 credits = "Built on fm1-base and felucca-bsp."
+# Para firmware.json (los catálogos de firmwares; un release no compila sin ellos: fm1-base/docs/FIRMWARE-JSON.md)
+author = "Jorge Conde"
+description = "Nerd Pocket turns the M-VAVE FM-1 into a virtual analog synth modeled on the Nord Lead 2X: two oscillators with FM, sync and ring mod, five filter types, three envelopes, two LFOs, morph and unison, plus drive, chorus, delay and reverb, an arpeggiator and a 16-step sequencer. 99 presets to edit and save, 8 voices on two cores, and a color screen with the live waveform, filter curves and envelopes."
+tags = ["synth", "sequencer"]
+install = "https://jconde007.github.io/nerd-pocket/install/"
+site = "https://jconde007.github.io/nerd-pocket/"
+screenshot = "site/img/02-home.png"         # relativo a firmware/: fm1-base toma la carpeta de la app como raíz si no se llama app

@@ -1,6 +1,6 @@
 # Firmware
 La app de Nerd Pocket sobre `fm1-base`, fijado como submódulo en la raíz del repositorio. `app.c` conecta `motor/` con
-las teclas, el MIDI y MASTER; `ui.c` dibuja la interfaz aprobada en `ui/prototipo.html`. `ui_datos.h` lo genera `herramientas/generar_datos_firmware.py`.
+las teclas, el MIDI y MASTER; `ui.c` dibuja la interfaz «Lectura» aprobada en `ui/prototipo2.html` (dirección C, `docs/interfaz2.md`). `ui_datos.h` lo genera `herramientas/generar_datos_firmware.py`.
 
 ## Probar en el simulador
 No necesita aparato, Docker ni toolchain. Las fuentes de `fm1-base` piden Pillow con raqm, que la primera vez se instala en una carpeta local:

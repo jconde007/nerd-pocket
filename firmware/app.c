@@ -133,8 +133,13 @@ static const uint8_t LIGEROS[] = { 102, 108, 110, 111, 112, 113, 114, 115, 116, 
 
 static int programa_ligero (uint32_t programa)
 {
+#ifdef NP_SIN_LIGEROS   // para medir sin la lista (solo la protección por capas de unison)
+    (void) programa;
+    return 0;
+#else
     for (uint32_t i = 0; i < sizeof LIGEROS; ++i) if (LIGEROS[i] == programa) return 1;
     return 0;
+#endif
 }
 
 // Carga el programa en el motor con su recorte y, si hay, su sonido guardado (desde el audio).
@@ -327,22 +332,39 @@ static void seq_evento (void)
 static void render_con_seq (float* L, float* R, uint32_t n)
 {
     if (seqPedirArranque) { seqPedirArranque = 0; seq_soltar(); seqPaso = -1; seqFalta = relojExterno ? ESPERA_PULSO : 0u; }
-    if (! seqTocando || ! transporte) { seqPasoPendiente = 0; seq_soltar(); pocket_render (L, R, (int) n); return; }
+    if (! seqTocando || ! transporte) { seqPasoPendiente = 0; seq_soltar(); PLAT_FAR (pocket_render) (L, R, (int) n); return; }
     if (relojExterno && seqPasoPendiente) { seqPasoPendiente = 0; seq_soltar(); seqFalta = 0; }
     else if (! relojExterno && seqFalta >= ESPERA_PULSO) seqFalta = 0;   // se fue el reloj: sigue con el propio
     for (uint32_t hecho = 0; hecho < n; )
     {
         while (seqFalta == 0u) seq_evento();
         const uint32_t k = n - hecho < seqFalta ? n - hecho : seqFalta;
-        pocket_render (L + hecho, R + hecho, (int) k);
+        PLAT_FAR (pocket_render) (L + hecho, R + hecho, (int) k);   // pocket_render está en RAM (motor/pocket.c, RAPIDO): lejos para una llamada directa
         hecho += k;
         seqFalta -= k;
     }
 }
 
+static volatile uint32_t bloquesAudio, ultimoExceso = 0xFFFFFFF0u;   // bloques de audio, y el último que pasó del 90 %
+static void render (int32_t* lr, uint32_t n, uint32_t master_q12);
+
+#if NP_MEDIDAS
+static volatile uint32_t renderMax;   // el bloque más largo desde la última lectura (ticks de 24 MHz), para medir_fm1.py
 void app_render (int32_t* lr, uint32_t n, uint32_t master_q12)
 {
+    const uint32_t t0 = plat_ticks24();
+    render (lr, n, master_q12);
+    const uint32_t dt = plat_ticks24() - t0;
+    if (dt > renderMax) renderMax = dt;
+}
+#else
+void app_render (int32_t* lr, uint32_t n, uint32_t master_q12) { render (lr, n, master_q12); }
+#endif
+
+static void render (int32_t* lr, uint32_t n, uint32_t master_q12)
+{
     static float L[APP_BLOCK], R[APP_BLOCK];
+    bloquesAudio = bloquesAudio + 1u;
     const float meta = (float) master_q12 / 4096.0f * 8300000.0f;
     if (callado || n > APP_BLOCK)
     {
@@ -366,7 +388,23 @@ void app_render (int32_t* lr, uint32_t n, uint32_t master_q12)
 
 void app_panic (void) { callado = 1; }
 
-void app_overload (void) { pocket_aliviar(); }
+// Con audio_ahead (fm1.toml) un render puede durar hasta dos mitades sin cortar, así que un bloque suelto arriba del 90 % (el
+// arranque de un acorde) ya no obliga a quitar capas: se alivia solo si se repite en bloques seguidos o si la carga media ya
+// no alcanza.
+
+void app_overload (void)
+{
+#ifdef NP_SIN_ALIVIO   // solo para medir: la protección apagada (control positivo del contador de cortes)
+    return;
+#endif
+#if FM1B_AUDIO_AHEAD
+    const uint32_t b = bloquesAudio;
+    const int seguido = b - ultimoExceso <= 1u;
+    ultimoExceso = b;
+    if (! seguido && plat_cpu_pct() < 88u) return;
+#endif
+    pocket_aliviar();
+}
 
 void app_init (void)
 {
@@ -419,13 +457,14 @@ static void decir_medidas (void)
     pegar_numero (&d, "RIN", (uint32_t) plat_cpu2_gave_up());
     pegar_numero (&d, "PIL", plat_cpu2_stack());
     pegar_numero (&d, "ALV", pocket_alivios());
+    pegar_numero (&d, "CAP", (uint32_t) pocket_capas_sonando());
+    pegar_numero (&d, "MAX", renderMax / PLAT_TICKS_PER_US);
+    renderMax = 0;
     for (uint32_t i = 0; i < POCKET_PERFIL_PARTES; ++i) pegar_numero (&d, PARTE[i], pocket_perfil[i] / PLAT_TICKS_PER_US);
     *d = 0;
     ann_say (t, 0, ANN_NOW);
 }
-#else
-static void decir_medidas (void) { ann_say (pocket_nombre_programa (ajustes.programa), 0, ANN_NOW); }
-#endif
+#endif   // sin NP_MEDIDAS, ui.c dice el programa y la pantalla (decir_pantalla)
 
 #include "ui.c"
 

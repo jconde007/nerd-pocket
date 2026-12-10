@@ -1,26 +1,101 @@
 # Las pantallas para mostrar el firmware: firmware/build/host/nerdpocket_host firmware/tests/pantallas.txt <carpeta>
+# Una toma por pantalla de la interfaz «Lectura» (docs/interfaz2.md), en el orden de los botones.
 wait 60
-shot 1-arranque.png
-wait 600
-shot 2-home.png
+shot 01-arranque.png
+wait 2600
 turn PRESET 2
 wait 60
 key 7 down 100
 key 11 down 100
 key 14 down 100
 wait 400
-shot 3-home-tocando.png
+shot 02-home.png
+key 7 up
+key 11 up
+key 14 up
+# EDIT: osciladores, mezcla y filtro.
 tap EDIT
 wait 60
-shot 4-oscilador.png
-tap EDIT
-tap EDIT
-tap EDIT
+shot 03-osc1.png
 tap EDIT
 wait 60
-shot 5-filtro.png
+shot 04-osc2.png
+tap EDIT
+wait 60
+shot 05-osc-mod.png
+tap EDIT
+wait 60
+shot 06-mixer.png
+tap EDIT
+wait 60
+shot 07-filtro.png
+turn K2 -10
+wait 60
+shot 08-filtro-girando.png
+wait 2100
+tap EDIT
+wait 60
+shot 09-filtro-mod.png
+# ENV: envolventes y nivel.
+tap ENV
+wait 60
+shot 10-amp-env.png
+tap ENV
+wait 60
+shot 11-amp-level.png
+tap ENV
+wait 60
+shot 12-filter-env.png
+tap ENV
+wait 60
+shot 13-mod-env.png
+# LFO: la lista de destinos se ve en la pantalla al girar K4.
+tap LFO
+wait 60
+shot 14-lfo1.png
+turn K4 1
+wait 60
+shot 15-lfo1-destino.png
+turn K4 -1
+wait 2100
+tap LFO
+wait 60
+shot 16-lfo2.png
+# FX
+tap FX
+wait 60
+shot 17-drive.png
+tap FX
+wait 60
+shot 18-chorus.png
+tap FX
+wait 60
+shot 19-delay.png
+tap FX
+wait 60
+shot 20-delay-time.png
+tap FX
+wait 60
+shot 21-reverb.png
+# ARP y GLO
+tap ARP
+wait 60
+shot 22-arp.png
+tap ARP
+wait 60
+shot 23-arp-range.png
+tap GLO
+wait 60
+shot 24-voice.png
+tap GLO
+wait 60
+shot 25-unison-morph.png
+# SEQ: el patrón y tocando.
 tap SEQ
 wait 60
+shot 26-secuenciador.png
 tap PLAY
 wait 500
-shot 6-secuenciador.png
+shot 27-secuenciador-play.png
+tap PLAY
+wait 60

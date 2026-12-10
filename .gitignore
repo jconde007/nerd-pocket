@@ -2,3 +2,4 @@ referencia/
 .DS_Store
 build/
 firmware/web/
+__pycache__/
