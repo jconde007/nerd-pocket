@@ -1,0 +1,10 @@
+{
+  "what": "A virtual analog synth modeled on the Nord Lead 2X: two oscillators with FM, sync and ring mod, five filter types, morph and unison, plus drive, chorus, delay, reverb, an arpeggiator and a 16-step sequencer. 99 presets to edit and save, 8 voices on two cores.",
+  "displayname": "Nerd Pocket",
+  "author": "Jorge Conde",
+  "kinds": ["synth"],
+  "play": "https://jconde007.github.io/nerd-pocket/emu/",
+  "image": "firmware/site/img/02-home.png",
+  "color": "#FF3B28",
+  "sounds": "own: presets programmed by the author"
+}
